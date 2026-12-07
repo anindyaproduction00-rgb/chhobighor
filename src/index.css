@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --color-obsidian: #0d0d0d;
+  --color-surface: #161616;
+  --color-surface-elevated: #1e1e1e;
+  --color-gold: #f5c518;
+  --color-gold-hover: #ffd43b;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0d0d0d;
+    color: #f5f3ee;
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(1%, -0.5%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurnsSlow 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-ken-burns-paused {
+  animation-play-state: paused;
+}
+
+@keyframes splashProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cinemaProjectorZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes crimsonGlowPulse {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes brandFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-splash-progress {
+  animation: splashProgress 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform;
+}
+
+.animate-cinema-zoom {
+  animation: cinemaProjectorZoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-crimson-glow {
+  animation: crimsonGlowPulse 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-brand-fade-up {
+  opacity: 0;
+  animation: brandFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-cinema-zoom,
+  .animate-crimson-glow,
+  .animate-brand-fade-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .animate-splash-progress {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
