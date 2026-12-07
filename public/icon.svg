@@ -1,21 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0D0D0D" />
-  <rect x="44" y="44" width="424" height="424" rx="56" fill="none" stroke="#B30000" stroke-opacity="0.72" stroke-width="8" />
-  <rect x="62" y="62" width="388" height="388" rx="42" fill="none" stroke="#B30000" stroke-opacity="0.24" stroke-width="3" />
-  <g fill="#B30000" fill-opacity="0.48">
-    <rect x="68" y="118" width="14" height="22" rx="4" />
-    <rect x="68" y="176" width="14" height="22" rx="4" />
-    <rect x="68" y="234" width="14" height="22" rx="4" />
-    <rect x="68" y="292" width="14" height="22" rx="4" />
-    <rect x="68" y="350" width="14" height="22" rx="4" />
-    <rect x="430" y="118" width="14" height="22" rx="4" />
-    <rect x="430" y="176" width="14" height="22" rx="4" />
-    <rect x="430" y="234" width="14" height="22" rx="4" />
-    <rect x="430" y="292" width="14" height="22" rx="4" />
-    <rect x="430" y="350" width="14" height="22" rx="4" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="obsidianCrimsonGlow" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#240404" />
+      <stop offset="55%" stop-color="#140505" />
+      <stop offset="100%" stop-color="#080808" />
+    </radialGradient>
+
+    <linearGradient id="crimsonRingGrad" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#E60000" />
+      <stop offset="55%" stop-color="#C80000" />
+      <stop offset="100%" stop-color="#8F0000" />
+    </linearGradient>
+
+    <linearGradient id="playTriangleGrad" x1="0%" y1="10%" x2="100%" y2="90%">
+      <stop offset="0%" stop-color="#C80000" />
+      <stop offset="48%" stop-color="#D94B4B" />
+      <stop offset="100%" stop-color="#E6E9EF" />
+    </linearGradient>
+
+    <filter id="crimsonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="12" flood-color="#C80000" flood-opacity="0.38" />
+    </filter>
+  </defs>
+
+  <!-- #080808 obsidian background with subtle #240404 radial crimson glow -->
+  <rect width="512" height="512" fill="#080808" />
+  <rect width="512" height="512" fill="url(#obsidianCrimsonGlow)" />
+
+  <!-- Subtle dark cinema frame edge -->
+  <rect
+    x="28"
+    y="28"
+    width="456"
+    height="456"
+    rx="64"
+    fill="none"
+    stroke="#C80000"
+    stroke-opacity="0.24"
+    stroke-width="3"
+  />
+
+  <!-- Open "C" cinema ring -->
+  <g filter="url(#crimsonGlow)">
+    <path
+      d="M342 135 A112 112 0 1 0 342 295"
+      fill="none"
+      stroke="url(#crimsonRingGrad)"
+      stroke-width="34"
+      stroke-linecap="round"
+    />
+    <!-- Subtle inner specular rim on the C ring -->
+    <path
+      d="M335 142 A104 104 0 1 0 335 288"
+      fill="none"
+      stroke="#FF6B6B"
+      stroke-opacity="0.22"
+      stroke-width="3"
+      stroke-linecap="round"
+    />
   </g>
-  <path d="M322 168 A86 86 0 1 0 322 278" fill="none" stroke="#B30000" stroke-width="34" stroke-linecap="round" />
-  <polygon points="252,204 288,223 252,242" fill="#F5C518" />
-  <text x="256" y="392" text-anchor="middle" fill="#F5F3EE" font-family="Outfit, sans-serif" font-weight="800" font-size="52">chhobighor</text>
-  <rect x="200" y="418" width="112" height="6" rx="3" fill="#B30000" />
+
+  <!-- Large sleek crimson-to-silver Play triangle inside the open "C" ring -->
+  <polygon
+    points="226,154 328,215 226,276"
+    fill="url(#playTriangleGrad)"
+    stroke="#F0F2F6"
+    stroke-opacity="0.28"
+    stroke-width="2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bold Deep Crimson Red (#C80000) "chhobighor" brand wordmark -->
+  <text
+    x="256"
+    y="416"
+    text-anchor="middle"
+    fill="#C80000"
+    font-family="Outfit, 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    font-weight="800"
+    font-size="60"
+    letter-spacing="-1.5"
+  >
+    chhobighor
+  </text>
 </svg>

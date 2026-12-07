@@ -183,17 +183,14 @@ export function generateAppIconDataUrl(
   return canvas.toDataURL('image/png');
 }
 
-let activeManifestBlobUrl: string | null = null;
-
 /**
- * Dynamically generates 180x180, 192x192, 512x512, and maskable 512x512 PNG
- * icons via HTML5 Canvas and wires them to the page favicon, apple-touch-icon,
- * and a valid standalone Web App Manifest ready for Android APK / Play Store packaging.
+ * Preserves the static /manifest.json and /icon.svg links for PWABuilder
+ * validation while adding a Canvas-generated 180x180 PNG apple-touch-icon
+ * for iOS Safari home screen compatibility.
  */
 export async function initializeDynamicPwaIconsAndManifest(): Promise<void> {
   if (typeof document === 'undefined') return;
 
-  // Give web fonts a brief moment to settle so Outfit renders crisply on canvas
   try {
     if (document.fonts?.ready) {
       await Promise.race([
@@ -206,74 +203,11 @@ export async function initializeDynamicPwaIconsAndManifest(): Promise<void> {
   }
 
   const icon180 = generateAppIconDataUrl(180, false);
-  const icon192 = generateAppIconDataUrl(192, false);
-  const icon512 = generateAppIconDataUrl(512, false);
-  const iconMaskable512 = generateAppIconDataUrl(512, true);
 
-  // Update / inject PNG favicon
-  upsertHeadLink('link[data-chhobighor-favicon]', {
-    rel: 'icon',
-    type: 'image/png',
-    sizes: '192x192',
-    href: icon192,
-    'data-chhobighor-favicon': 'true',
-  });
-
-  // Update / inject iOS Safari PNG apple-touch-icon
   upsertHeadLink('link[rel="apple-touch-icon"]', {
     rel: 'apple-touch-icon',
     sizes: '180x180',
     href: icon180,
-  });
-
-  // Build valid Web App Manifest with Canvas-generated 192x192 & 512x512 PNG icons
-  const manifest = {
-    id: '/',
-    name: 'chhobighor',
-    short_name: 'chhobighor',
-    description:
-      'Modern Bengali OTT streaming app featuring originals, thrillers, comedies, and short films.',
-    start_url: '/',
-    scope: '/',
-    display: 'standalone',
-    orientation: 'portrait-primary',
-    theme_color: '#0D0D0D',
-    background_color: '#0D0D0D',
-    categories: ['entertainment', 'video'],
-    icons: [
-      {
-        src: icon192,
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: icon512,
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: iconMaskable512,
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'maskable',
-      },
-    ],
-  };
-
-  if (activeManifestBlobUrl) {
-    URL.revokeObjectURL(activeManifestBlobUrl);
-  }
-
-  const blob = new Blob([JSON.stringify(manifest, null, 2)], {
-    type: 'application/manifest+json',
-  });
-  activeManifestBlobUrl = URL.createObjectURL(blob);
-
-  upsertHeadLink('link[rel="manifest"]', {
-    rel: 'manifest',
-    href: activeManifestBlobUrl,
   });
 }
 
