@@ -1,0 +1,6 @@
+{
+  "name": "Chhobighor — Bengali OTT Streaming",
+  "description": "A modern Bengali OTT video streaming app featuring original web series, thrillers, comedies, and indie short films with an interactive trailer preview player and personal watchlist.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
