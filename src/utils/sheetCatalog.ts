@@ -8,24 +8,34 @@ import type {
 import { sanitizeHttpUrl } from './youtube';
 
 /**
- * Optional default public Google Sheet CSV URL.
- * You can paste your published Google Sheet CSV URL here or set
- * VITE_GOOGLE_SHEET_CSV_URL in your environment, or configure it in-app.
+ * Production Google Sheet CSV URLs (Primary + Fallback).
+ * Automatically loaded on every device and APK installation with zero manual setup.
+ * Note: You can also override these via VITE_GOOGLE_SHEET_CSV_URL and
+ * VITE_GOOGLE_SHEET_FALLBACK_CSV_URL environment variables.
  */
-export const DEFAULT_GOOGLE_SHEET_CSV_URL: string =
+export const PRODUCTION_GOOGLE_SHEET_PRIMARY_URL: string =
   (typeof import.meta !== 'undefined' &&
     import.meta.env &&
     typeof import.meta.env.VITE_GOOGLE_SHEET_CSV_URL === 'string' &&
     import.meta.env.VITE_GOOGLE_SHEET_CSV_URL.trim()) ||
   '';
 
-export const SHEET_URL_STORAGE_KEY = 'chhobighor_sheet_csv_url_v1';
+export const PRODUCTION_GOOGLE_SHEET_FALLBACK_URL: string =
+  (typeof import.meta !== 'undefined' &&
+    import.meta.env &&
+    typeof import.meta.env.VITE_GOOGLE_SHEET_FALLBACK_CSV_URL === 'string' &&
+    import.meta.env.VITE_GOOGLE_SHEET_FALLBACK_CSV_URL.trim()) ||
+  '';
+
+/**
+ * Bundled snapshot of the user's Google Sheet CSV stored in /public/assets/aistudio/
+ * so the catalog loads reliably on every device even offline or before a remote URL is set.
+ */
+export const BUNDLED_SHEET_CSV_PATH =
+  '/assets/aistudio/chhabighor_spreadsheet_dc3437de';
 
 export const CSV_TEMPLATE_HEADER =
   'Title,Category,PosterURL,VideoURL,Duration,Genre,Synopsis,Cast';
-
-export const CSV_TEMPLATE_EXAMPLE = `${CSV_TEMPLATE_HEADER}
-"Chhayabaji","Trending Now, Thrillers","https://example.com/poster.jpg","https://youtu.be/dQw4w9WgXcQ","2h 12m","Noir Thriller, Mystery","A rain-soaked Kolkata detective thriller.","Abir Chatterjee, Sohini Sarkar, Anirban Bhattacharya"`;
 
 const FALLBACK_PALETTES: Array<{
   gradientFrom: string;
@@ -43,7 +53,7 @@ const FALLBACK_PALETTES: Array<{
 
 /**
  * Converts a standard public Google Sheets link into a direct CSV export URL
- * if the user pastes an /edit or /view link instead of a ?output=csv link.
+ * if an /edit or /view link is provided instead of a ?output=csv link.
  */
 export function normalizeGoogleSheetCsvUrl(rawInput: string): string | null {
   const safe = sanitizeHttpUrl(rawInput);
@@ -57,13 +67,11 @@ export function normalizeGoogleSheetCsvUrl(rawInput: string): string | null {
   }
 
   if (parsed.hostname.toLowerCase() === 'docs.google.com') {
-    // Already a published CSV link (e.g. /spreadsheets/d/e/.../pub?output=csv)
     if (parsed.pathname.includes('/pub')) {
       parsed.searchParams.set('output', 'csv');
       return parsed.toString();
     }
 
-    // Standard sheet link (/spreadsheets/d/{SHEET_ID}/edit...)
     const match = parsed.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
     if (match?.[1]) {
       const sheetId = match[1];
@@ -82,6 +90,29 @@ export function normalizeGoogleSheetCsvUrl(rawInput: string): string | null {
   }
 
   return parsed.toString();
+}
+
+/**
+ * Normalizes Google Drive file links to direct lh3 image URLs when needed.
+ */
+function normalizePosterUrl(rawUrl?: string | null): string | undefined {
+  const safe = sanitizeHttpUrl(rawUrl);
+  if (!safe) return undefined;
+
+  try {
+    const parsed = new URL(safe);
+    if (parsed.hostname.toLowerCase() === 'drive.google.com') {
+      const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const id = fileMatch?.[1] || parsed.searchParams.get('id');
+      if (id) {
+        return `https://lh3.googleusercontent.com/d/${id}`;
+      }
+    }
+  } catch {
+    return safe;
+  }
+
+  return safe;
 }
 
 /**
@@ -155,7 +186,12 @@ function parseCategories(rawCategory: string, rawGenre: string): MediaCategory[]
   const mapped = new Set<MediaCategory>();
 
   for (const token of tokens) {
-    if (token.includes('trend') || token.includes('popular') || token.includes('featured') || token.includes('hero')) {
+    if (
+      token.includes('trend') ||
+      token.includes('popular') ||
+      token.includes('featured') ||
+      token.includes('hero')
+    ) {
       mapped.add('trending');
     }
     if (
@@ -189,7 +225,11 @@ function parseCategories(rawCategory: string, rawGenre: string): MediaCategory[]
   return Array.from(mapped);
 }
 
-function inferFormat(duration: string, categories: MediaCategory[], rawFormat?: string): MediaFormat {
+function inferFormat(
+  duration: string,
+  categories: MediaCategory[],
+  rawFormat?: string
+): MediaFormat {
   const lowerFormat = (rawFormat || '').toLowerCase();
   if (lowerFormat.includes('series') || lowerFormat.includes('episode')) {
     return 'Web Series';
@@ -207,6 +247,23 @@ function inferFormat(duration: string, categories: MediaCategory[], rawFormat?: 
     return 'Short Film';
   }
   return 'Movie';
+}
+
+function formatDurationLabel(rawDuration: string): string {
+  const trimmed = rawDuration.trim();
+  if (!trimmed) return '1h 45m';
+
+  // Format numeric mm.ss or mm:ss values cleanly (e.g. "21.39" -> "21m 39s")
+  const dotMatch = trimmed.match(/^(\d{1,3})[.:](\d{2})$/);
+  if (dotMatch) {
+    const mins = parseInt(dotMatch[1], 10);
+    const secs = parseInt(dotMatch[2], 10);
+    if (secs < 60) {
+      return `${mins}m ${secs.toString().padStart(2, '0')}s`;
+    }
+  }
+
+  return trimmed;
 }
 
 function parseDurationMinutes(duration: string): number {
@@ -234,7 +291,9 @@ function parseCastList(rawCast: string): CastMember[] {
     .filter(Boolean);
 
   if (entries.length === 0) {
-    return [{ name: 'Chhobighor Ensemble', role: 'Featured Cast', initials: 'CE' }];
+    return [
+      { name: 'chhobighor Ensemble', role: 'Featured Cast', initials: 'CE' },
+    ];
   }
 
   return entries.map((entry) => {
@@ -269,7 +328,9 @@ function slugify(value: string, index: number): string {
 export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
   const parsedRows = parseCsv(csvText);
   if (parsedRows.length < 2) {
-    throw new Error('The CSV sheet appears to have no movie rows beneath the header.');
+    throw new Error(
+      'The CSV sheet appears to have no movie rows beneath the header.'
+    );
   }
 
   const headerMap = new Map<string, number>();
@@ -301,29 +362,28 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
     if (!title) continue;
 
     const categoryRaw = getCell(row, 'category', 'categories');
-    const posterUrl = sanitizeHttpUrl(
+    const posterUrl = normalizePosterUrl(
       getCell(row, 'posterurl', 'poster', 'imageurl', 'thumbnail')
     );
     const videoUrl = sanitizeHttpUrl(
       getCell(row, 'videourl', 'video', 'youtubeurl', 'trailerurl', 'streamurl')
     );
-    const duration = getCell(row, 'duration', 'runtime') || '1h 45m';
+    const duration = formatDurationLabel(getCell(row, 'duration', 'runtime'));
     const genreRaw = getCell(row, 'genre', 'genres') || 'Bengali Cinema';
     const synopsis =
       getCell(row, 'synopsis', 'description', 'plot') ||
-      `Stream ${title} on Chhobighor.`;
+      `Stream ${title} on chhobighor.`;
     const castRaw = getCell(row, 'cast', 'actors', 'starring');
 
-    // Optional bonus columns if present in the sheet
     const bengaliTitle = getCell(row, 'bengalititle', 'subtitle') || title;
-    const director = getCell(row, 'director') || 'Chhobighor Originals';
+    const director = getCell(row, 'director') || 'chhobighor Originals';
     const yearRaw = parseInt(getCell(row, 'year'), 10);
     const year = Number.isFinite(yearRaw) && yearRaw > 1950 ? yearRaw : 2026;
     const ratingRaw = parseFloat(getCell(row, 'rating'));
     const rating =
       Number.isFinite(ratingRaw) && ratingRaw > 0 && ratingRaw <= 10
         ? ratingRaw
-        : 8.4;
+        : 8.6;
     const formatRaw = getCell(row, 'format', 'type');
 
     const categories = parseCategories(categoryRaw, genreRaw);
@@ -375,9 +435,9 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
         {
           start: 18,
           end: 36,
-          sceneLabel: 'Chhobighor',
+          sceneLabel: 'chhobighor',
           bengaliLine: `${title} — এখন স্ট্রিমিং`,
-          englishLine: `Watch ${title} now on Chhobighor.`,
+          englishLine: `Watch ${title} now on chhobighor.`,
         },
       ],
     });
@@ -387,7 +447,6 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
     throw new Error('No valid movie entries were found in the Google Sheet CSV.');
   }
 
-  // Ensure at most 4 Hero Banner slides so the hero switcher stays crisp
   let heroCount = 0;
   for (const item of items) {
     if (item.featuredHero && heroCount < 4) {
@@ -403,36 +462,56 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
   return items;
 }
 
-export async function fetchGoogleSheetCatalog(rawUrl: string): Promise<{
-  normalizedUrl: string;
-  items: MediaItem[];
-}> {
-  const normalizedUrl = normalizeGoogleSheetCsvUrl(rawUrl);
-  if (!normalizedUrl) {
-    throw new Error('Please enter a valid public https:// Google Sheet CSV URL.');
-  }
-
-  const response = await fetch(normalizedUrl, {
+async function fetchCsvFromEndpoint(url: string, isRemote: boolean): Promise<MediaItem[]> {
+  const response = await fetch(url, {
     method: 'GET',
-    mode: 'cors',
+    ...(isRemote ? { mode: 'cors' as const } : {}),
     cache: 'no-store',
   });
 
   if (!response.ok) {
-    throw new Error(
-      `Could not load Google Sheet (HTTP ${response.status}). Make sure the sheet is published to the web as CSV or publicly viewable.`
-    );
+    throw new Error(`HTTP ${response.status}`);
   }
 
   const text = await response.text();
   const trimmed = text.trim();
 
   if (trimmed.startsWith('<!DOCTYPE') || trimmed.startsWith('<html')) {
-    throw new Error(
-      'Received an HTML page instead of CSV. Use "File → Share → Publish to web → CSV" in Google Sheets.'
-    );
+    throw new Error('Received HTML instead of CSV');
   }
 
-  const items = mapCsvRowsToCatalog(text);
-  return { normalizedUrl, items };
+  return mapCsvRowsToCatalog(text);
+}
+
+/**
+ * Fetches the production catalog automatically in priority order:
+ * 1. Primary hardcoded/env Google Sheet CSV URL (if configured)
+ * 2. Fallback hardcoded/env Google Sheet CSV URL (if configured)
+ * 3. Bundled snapshot of the user's Google Sheet CSV
+ */
+export async function fetchProductionSheetCatalog(): Promise<MediaItem[] | null> {
+  const remoteCandidates = [
+    PRODUCTION_GOOGLE_SHEET_PRIMARY_URL,
+    PRODUCTION_GOOGLE_SHEET_FALLBACK_URL,
+  ]
+    .map((u) => normalizeGoogleSheetCsvUrl(u))
+    .filter((u): u is string => Boolean(u));
+
+  for (const remoteUrl of remoteCandidates) {
+    try {
+      const items = await fetchCsvFromEndpoint(remoteUrl, true);
+      if (items.length > 0) return items;
+    } catch {
+      // Try next fallback URL
+    }
+  }
+
+  try {
+    const bundledItems = await fetchCsvFromEndpoint(BUNDLED_SHEET_CSV_PATH, false);
+    if (bundledItems.length > 0) return bundledItems;
+  } catch {
+    // Fall back to built-in sample catalog in App.tsx
+  }
+
+  return null;
 }

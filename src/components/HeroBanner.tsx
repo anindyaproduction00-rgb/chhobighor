@@ -1,32 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Check, Database, Download, Info, Play, Plus, Smartphone, Star } from 'lucide-react';
+import { Check, Info, Play, Plus, Star } from 'lucide-react';
 import type { MediaItem } from '../types/media';
 import { PosterArtwork } from './PosterArtwork';
 
 interface HeroBannerProps {
   items: MediaItem[];
   watchlistIds: string[];
-  isUsingSheet: boolean;
-  canInstallApp?: boolean;
   onPlay: (item: MediaItem) => void;
   onSelect: (item: MediaItem) => void;
   onToggleWatchlist: (id: string) => void;
-  onOpenSheetSettings: () => void;
-  onDownloadAppIcon: () => void;
-  onInstallApp?: () => void;
 }
 
 export function HeroBanner({
   items,
   watchlistIds,
-  isUsingSheet,
-  canInstallApp = false,
   onPlay,
   onSelect,
   onToggleWatchlist,
-  onOpenSheetSettings,
-  onDownloadAppIcon,
-  onInstallApp,
 }: HeroBannerProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -81,48 +71,11 @@ export function HeroBanner({
         />
       </div>
 
-      {/* Top non-sticky brand wordmark (keeps mobile fixed height well below 15%) */}
-      <header className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex items-center justify-between gap-3">
-        <div className="whitespace-nowrap shrink-0">
-          <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#B30000] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
-            chhobighor
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {canInstallApp && onInstallApp && (
-            <button
-              type="button"
-              onClick={onInstallApp}
-              aria-label="Install chhobighor app"
-              className="min-h-[44px] px-3 py-2 rounded-xl bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/12 text-xs font-medium text-[#F5F3EE] inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#F5C518] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-[#F5C518]" aria-hidden="true" />
-              <span className="hidden sm:inline">Install</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onDownloadAppIcon}
-            title="Download 512×512 PNG App Icon for Google Play Store"
-            aria-label="Download 512x512 PNG App Icon"
-            className="min-h-[44px] px-3 py-2 rounded-xl bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/12 text-xs font-medium text-[#D6D1C7] hover:text-[#F5F3EE] inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#F5C518] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-[#B30000]" aria-hidden="true" />
-            <span>App Icon</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenSheetSettings}
-            aria-label="Configure Google Sheet movie catalog"
-            className="min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl bg-black/55 hover:bg-black/80 backdrop-blur-md border border-white/12 text-xs font-medium text-[#F5F3EE] inline-flex items-center gap-1.5 sm:gap-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#F5C518] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Database className="w-3.5 h-3.5 text-[#F5C518]" aria-hidden="true" />
-            <span>{isUsingSheet ? 'Sheet Connected' : 'Connect Sheet'}</span>
-          </button>
-        </div>
+      {/* Minimal studio-grade top header showing only the Deep Crimson Red chhobighor brand logo */}
+      <header className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex items-center">
+        <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#B30000] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] whitespace-nowrap shrink-0 select-none">
+          chhobighor
+        </span>
       </header>
 
       {/* Hero foreground content */}

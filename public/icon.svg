@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0D0D0D" />
+  <rect x="44" y="44" width="424" height="424" rx="56" fill="none" stroke="#B30000" stroke-opacity="0.72" stroke-width="8" />
+  <rect x="62" y="62" width="388" height="388" rx="42" fill="none" stroke="#B30000" stroke-opacity="0.24" stroke-width="3" />
+  <g fill="#B30000" fill-opacity="0.48">
+    <rect x="68" y="118" width="14" height="22" rx="4" />
+    <rect x="68" y="176" width="14" height="22" rx="4" />
+    <rect x="68" y="234" width="14" height="22" rx="4" />
+    <rect x="68" y="292" width="14" height="22" rx="4" />
+    <rect x="68" y="350" width="14" height="22" rx="4" />
+    <rect x="430" y="118" width="14" height="22" rx="4" />
+    <rect x="430" y="176" width="14" height="22" rx="4" />
+    <rect x="430" y="234" width="14" height="22" rx="4" />
+    <rect x="430" y="292" width="14" height="22" rx="4" />
+    <rect x="430" y="350" width="14" height="22" rx="4" />
+  </g>
+  <path d="M322 168 A86 86 0 1 0 322 278" fill="none" stroke="#B30000" stroke-width="34" stroke-linecap="round" />
+  <polygon points="252,204 288,223 252,242" fill="#F5C518" />
+  <text x="256" y="392" text-anchor="middle" fill="#F5F3EE" font-family="Outfit, sans-serif" font-weight="800" font-size="52">chhobighor</text>
+  <rect x="200" y="418" width="112" height="6" rx="3" fill="#B30000" />
+</svg>
