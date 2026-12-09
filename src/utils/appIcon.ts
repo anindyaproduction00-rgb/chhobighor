@@ -184,31 +184,11 @@ export function generateAppIconDataUrl(
 }
 
 /**
- * Preserves the static /manifest.json and /icon.svg links for PWABuilder
- * validation while adding a Canvas-generated 180x180 PNG apple-touch-icon
- * for iOS Safari home screen compatibility.
+ * Preserves the static /manifest.json, /icon-512.png, and apple-touch-icon links
+ * in index.html so official static assets are never overwritten at runtime.
  */
 export async function initializeDynamicPwaIconsAndManifest(): Promise<void> {
-  if (typeof document === 'undefined') return;
-
-  try {
-    if (document.fonts?.ready) {
-      await Promise.race([
-        document.fonts.ready,
-        new Promise((resolve) => window.setTimeout(resolve, 700)),
-      ]);
-    }
-  } catch {
-    // Proceed with fallback sans font
-  }
-
-  const icon180 = generateAppIconDataUrl(180, false);
-
-  upsertHeadLink('link[rel="apple-touch-icon"]', {
-    rel: 'apple-touch-icon',
-    sizes: '180x180',
-    href: icon180,
-  });
+  return;
 }
 
 function upsertHeadLink(

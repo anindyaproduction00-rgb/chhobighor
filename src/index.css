@@ -66,19 +66,10 @@
   animation-play-state: paused;
 }
 
-@keyframes splashProgress {
-  0% {
-    transform: scaleX(0);
-  }
-  100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes cinemaProjectorZoom {
+@keyframes crimsonAwakening {
   0% {
     opacity: 0;
-    transform: scale(0.68);
+    transform: scale(0.84);
   }
   100% {
     opacity: 1;
@@ -86,61 +77,80 @@
   }
 }
 
-@keyframes crimsonGlowPulse {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: scale(0.96);
+@keyframes horizonAwakening {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.45);
   }
-  50% {
-    opacity: 0.78;
-    transform: scale(1.07);
+  100% {
+    opacity: 0.92;
+    transform: scaleX(1);
   }
 }
 
-@keyframes brandFadeUp {
+@keyframes logoMajesticEmerge {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0);
+    transform: scale(0.86);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: scale(1);
   }
 }
 
-.animate-splash-progress {
-  animation: splashProgress 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform;
+@keyframes specularSheenSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-145%, -20%, 0) rotate(24deg);
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(155%, 20%, 0) rotate(24deg);
+  }
 }
 
-.animate-cinema-zoom {
-  animation: cinemaProjectorZoom 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.animate-crimson-glow {
-  animation: crimsonGlowPulse 2.2s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.animate-brand-fade-up {
+.animate-crimson-awakening {
   opacity: 0;
-  animation: brandFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+  animation: crimsonAwakening 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+  will-change: transform, opacity;
+}
+
+.animate-horizon-awakening {
+  opacity: 0;
+  animation: horizonAwakening 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+  will-change: transform, opacity;
+}
+
+.animate-logo-emerge {
+  opacity: 0;
+  animation: logoMajesticEmerge 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+  will-change: transform, opacity;
+}
+
+.animate-specular-sheen {
+  opacity: 0;
+  animation: specularSheenSweep 1.35s cubic-bezier(0.25, 0.46, 0.45, 0.94) 1.75s forwards;
   will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ken-burns,
-  .animate-cinema-zoom,
-  .animate-crimson-glow,
-  .animate-brand-fade-up {
+  .animate-crimson-awakening,
+  .animate-horizon-awakening,
+  .animate-logo-emerge {
     animation: none;
     opacity: 1;
     transform: none;
   }
-  .animate-splash-progress {
+  .animate-specular-sheen {
     animation: none;
-    transform: scaleX(1);
+    opacity: 0;
   }
 }

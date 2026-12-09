@@ -47,7 +47,7 @@ export function HeroBanner({
   return (
     <section
       aria-label="Featured spotlight"
-      className="relative w-full h-[70vh] min-h-[480px] max-h-[680px] overflow-hidden bg-[#0D0D0D]"
+      className="relative w-full h-[70vh] min-h-[480px] max-h-[680px] overflow-hidden bg-[#0D0D0D] flex flex-col"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -71,15 +71,35 @@ export function HeroBanner({
         />
       </div>
 
-      {/* Minimal studio-grade top header showing only the Deep Crimson Red chhobighor brand logo */}
-      <header className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex items-center">
-        <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#B30000] drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] whitespace-nowrap shrink-0 select-none">
-          chhobighor
-        </span>
+      {/* Minimal studio-grade top header showing only the seamlessly blended official Chhobighor emblem */}
+      <header className="relative w-full bg-transparent">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 flex items-center">
+          <div
+            className="relative h-[64px] sm:h-[82px] w-auto aspect-square overflow-hidden bg-transparent border-0 shadow-none p-0 select-none shrink-0 flex items-center justify-center mix-blend-lighten"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(circle, black 58%, transparent 92%)',
+              maskImage: 'radial-gradient(circle, black 58%, transparent 92%)',
+            }}
+          >
+            <img
+              src="/logo.png"
+              alt="Chhobighor"
+              className="h-full w-auto object-contain scale-[1.48] mix-blend-lighten pointer-events-none"
+              style={{
+                WebkitMaskImage:
+                  'radial-gradient(circle, black 58%, transparent 92%)',
+                maskImage:
+                  'radial-gradient(circle, black 58%, transparent 92%)',
+              }}
+              loading="eager"
+            />
+          </div>
+        </div>
       </header>
 
       {/* Hero foreground content */}
-      <div className="relative z-10 h-[calc(100%-56px)] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 flex flex-col justify-end">
+      <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12 flex flex-col justify-end">
         <div className="max-w-xl">
           <p className="text-sm sm:text-base font-medium text-[#F5C518] tracking-wide">
             {current.bengaliTitle}

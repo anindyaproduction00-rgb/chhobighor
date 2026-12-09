@@ -4,119 +4,98 @@ interface SplashScreenProps {
   onComplete: () => void;
 }
 
+/**
+ * 4.5-second theatrical cinema splash screen on #080808 obsidian:
+ * - Phase 1 (0.0s – 1.2s): Deep darkness -> crimson ambient backlight (#2A0404) & bottom red horizon glow
+ * - Phase 2 (1.2s – 3.0s): Slow weighted /logo.png emergence (scale 0.86 -> 1.0) + diagonal specular light sheen
+ * - Phase 3 (3.0s – 4.5s): Steady 1.5s commanding brand hold, followed by smooth cross-fade dissolve into Home
+ */
 export function SplashScreen({ onComplete }: SplashScreenProps) {
-  const [isFadingOut, setIsFadingOut] = useState(false);
+  const [isDissolving, setIsDissolving] = useState(false);
 
   useEffect(() => {
-    const fadeTimer = window.setTimeout(() => {
-      setIsFadingOut(true);
-    }, 2500);
+    const dissolveTimer = window.setTimeout(() => {
+      setIsDissolving(true);
+    }, 4500);
 
-    const doneTimer = window.setTimeout(() => {
+    const completeTimer = window.setTimeout(() => {
       onComplete();
-    }, 2950);
+    }, 5200);
 
     return () => {
-      window.clearTimeout(fadeTimer);
-      window.clearTimeout(doneTimer);
+      window.clearTimeout(dissolveTimer);
+      window.clearTimeout(completeTimer);
     };
   }, [onComplete]);
 
   return (
     <div
       role="status"
-      aria-label="Loading chhobighor"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#080808] px-6 transition-opacity duration-450 ease-out overflow-hidden ${
-        isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      aria-label="Opening Chhobighor"
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-[#080808] overflow-hidden transition-opacity duration-700 ease-out ${
+        isDissolving ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      {/* Dramatic dark-theatre overhead & center crimson spotlight backdrop */}
+      {/* Phase 1 (0.0s – 1.2s): Deep crimson ambient backlight (#2A0404) slowly awakening from pitch black */}
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 42%, rgba(200, 0, 0, 0.16) 0%, rgba(20, 4, 4, 0.45) 36%, rgba(8, 8, 8, 1) 74%)',
-        }}
+        className="pointer-events-none absolute inset-0 flex items-center justify-center animate-crimson-awakening"
         aria-hidden="true"
-      />
+      >
+        <div
+          className="w-[460px] h-[460px] sm:w-[620px] sm:h-[620px] rounded-full blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, #2A0404 0%, rgba(42, 4, 4, 0.72) 34%, rgba(20, 2, 2, 0.25) 60%, rgba(8, 8, 8, 0) 78%)',
+          }}
+        />
+      </div>
 
-      <div className="relative z-10 flex flex-col items-center">
-        {/* Enlarged 170x170 cinema emblem with projector zoom-in & crimson glow pulse */}
-        <div className="relative w-[170px] h-[170px] sm:w-[196px] sm:h-[196px] flex items-center justify-center">
-          {/* Pulsing crimson halo behind the film-frame emblem */}
-          <div
-            className="pointer-events-none absolute -inset-6 rounded-full blur-2xl animate-crimson-glow"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(200, 0, 0, 0.58) 0%, rgba(179, 0, 0, 0.18) 48%, rgba(8, 8, 8, 0) 75%)',
-            }}
-            aria-hidden="true"
+      {/* Phase 1 (0.0s – 1.2s): Subtle bottom red horizon glow */}
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-[22%] sm:bottom-[18%] flex justify-center animate-horizon-awakening"
+        aria-hidden="true"
+      >
+        <div
+          className="w-[260px] sm:w-[380px] h-14 rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 50%, rgba(200, 0, 0, 0.48) 0%, rgba(120, 0, 0, 0.18) 52%, rgba(8, 8, 8, 0) 80%)',
+          }}
+        />
+      </div>
+
+      {/* Phase 2 (1.2s – 3.0s) & Phase 3 Hold (3.0s – 4.5s): Slow majestic /logo.png emergence */}
+      <div className="relative z-10 flex items-center justify-center px-6">
+        <div
+          className="relative w-[290px] h-[290px] sm:w-[360px] sm:h-[360px] md:w-[400px] md:h-[400px] overflow-hidden animate-logo-emerge select-none"
+          style={{
+            WebkitMaskImage:
+              'radial-gradient(circle at 50% 48%, #000 50%, rgba(0,0,0,0.85) 60%, transparent 77%)',
+            maskImage:
+              'radial-gradient(circle at 50% 48%, #000 50%, rgba(0,0,0,0.85) 60%, transparent 77%)',
+          }}
+        >
+          <img
+            src="/logo.png"
+            alt="Chhobighor"
+            loading="eager"
+            className="w-full h-full object-contain mix-blend-lighten pointer-events-none"
           />
 
-          <div className="relative w-full h-full animate-cinema-zoom">
-            <svg
-              viewBox="0 0 120 120"
-              className="w-full h-full drop-shadow-[0_10px_34px_rgba(200,0,0,0.48)]"
-              fill="none"
-              aria-hidden="true"
-            >
-              {/* Subtle projector frame backing */}
-              <rect
-                x="8"
-                y="14"
-                width="104"
-                height="92"
-                rx="16"
-                fill="#0D0D0D"
-                fillOpacity="0.9"
-                stroke="#C80000"
-                strokeWidth="3.2"
-              />
-              {/* Inner cinema aperture border */}
-              <rect
-                x="27"
-                y="24"
-                width="66"
-                height="72"
-                rx="8"
-                stroke="#C80000"
-                strokeOpacity="0.48"
-                strokeWidth="1.8"
-              />
-              {/* Left film sprockets */}
-              <rect x="14.5" y="25" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="14.5" y="42.5" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="14.5" y="68" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="14.5" y="85.5" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              {/* Right film sprockets */}
-              <rect x="99.5" y="25" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="99.5" y="42.5" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="99.5" y="68" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              <rect x="99.5" y="85.5" width="6" height="9.5" rx="2" fill="#C80000" fillOpacity="0.9" />
-              {/* Bold stylized cinema "C" arc */}
-              <path
-                d="M71.5 45 A19 19 0 1 0 71.5 75"
-                stroke="#C80000"
-                strokeWidth="7.5"
-                strokeLinecap="round"
-              />
-              {/* Crisp cinema play triangle inside aperture */}
-              <polygon points="58,53 71.5,60 58,67" fill="#F5C518" />
-            </svg>
+          {/* Slow diagonal specular light sheen sweeping across the 3D crimson "C" and "hhobighor" */}
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen"
+            aria-hidden="true"
+          >
+            <div
+              className="absolute -inset-y-16 left-0 w-24 sm:w-28 animate-specular-sheen"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,220,214,0.16) 35%, rgba(255,248,242,0.38) 50%, rgba(255,220,214,0.16) 65%, rgba(255,255,255,0) 100%)',
+                filter: 'blur(6px)',
+              }}
+            />
           </div>
-        </div>
-
-        {/* Large 38px Deep Crimson Red lowercase brand logo with fade-up reveal */}
-        <h1 className="mt-6 font-display text-[38px] sm:text-[44px] leading-none font-extrabold lowercase tracking-tight text-[#C80000] drop-shadow-[0_4px_20px_rgba(200,0,0,0.35)] select-none animate-brand-fade-up">
-          chhobighor
-        </h1>
-
-        {/* Wider 220px sleek crimson loading bar filling smoothly over 2.5 seconds */}
-        <div
-          className="mt-8 w-[220px] h-1.5 rounded-full bg-white/10 overflow-hidden"
-          aria-hidden="true"
-        >
-          <div className="h-full w-full bg-[#C80000] rounded-full origin-left animate-splash-progress shadow-[0_0_12px_rgba(200,0,0,0.7)]" />
         </div>
       </div>
     </div>
