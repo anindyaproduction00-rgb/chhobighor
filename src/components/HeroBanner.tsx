@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Info, Play, Plus, Star } from 'lucide-react';
 import type { MediaItem } from '../types/media';
 import { PosterArtwork } from './PosterArtwork';
+import { ChhobighorHeaderLockup } from './ChhobighorLogo';
 
 interface HeroBannerProps {
   items: MediaItem[];
@@ -62,7 +63,7 @@ export function HeroBanner({
         />
         {/* Measured scrims ensuring >= 4.5:1 text contrast */}
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-[#0D0D0D]/55 to-black/40"
+          className="absolute inset-0 bg-gradient-to-t from-[#0D0D0D] via-[#0D0D0D]/55 to-black/45"
           aria-hidden="true"
         />
         <div
@@ -71,30 +72,10 @@ export function HeroBanner({
         />
       </div>
 
-      {/* Minimal studio-grade top header showing only the seamlessly blended official Chhobighor emblem */}
-      <header className="relative w-full bg-transparent">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-5 flex items-center">
-          <div
-            className="relative h-[64px] sm:h-[82px] w-auto aspect-square overflow-hidden bg-transparent border-0 shadow-none p-0 select-none shrink-0 flex items-center justify-center mix-blend-lighten"
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(circle, black 58%, transparent 92%)',
-              maskImage: 'radial-gradient(circle, black 58%, transparent 92%)',
-            }}
-          >
-            <img
-              src="/logo.png"
-              alt="Chhobighor"
-              className="h-full w-auto object-contain scale-[1.48] mix-blend-lighten pointer-events-none"
-              style={{
-                WebkitMaskImage:
-                  'radial-gradient(circle, black 58%, transparent 92%)',
-                maskImage:
-                  'radial-gradient(circle, black 58%, transparent 92%)',
-              }}
-              loading="eager"
-            />
-          </div>
+      {/* Clean transparent production header featuring the side-by-side Chhobighor lockup */}
+      <header className="relative z-20 w-full bg-transparent">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex items-center">
+          <ChhobighorHeaderLockup />
         </div>
       </header>
 
