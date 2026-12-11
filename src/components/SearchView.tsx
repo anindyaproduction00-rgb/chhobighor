@@ -12,19 +12,23 @@ interface SearchViewProps {
 
 type FilterKey =
   | 'all'
-  | 'thrillers'
-  | 'comedy'
+  | 'upcoming'
   | 'short-films'
-  | 'Web Series'
-  | 'Movie';
+  | 'movies'
+  | 'podcasts'
+  | 'interviews'
+  | 'thrillers'
+  | 'comedy';
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: 'all', label: 'All Titles' },
+  { key: 'upcoming', label: 'Upcoming' },
+  { key: 'short-films', label: 'Short Films' },
+  { key: 'movies', label: 'Movies' },
+  { key: 'podcasts', label: 'Podcasts' },
+  { key: 'interviews', label: 'Interviews' },
   { key: 'thrillers', label: 'Thrillers' },
   { key: 'comedy', label: 'Comedy' },
-  { key: 'short-films', label: 'Short Films' },
-  { key: 'Web Series', label: 'Web Series' },
-  { key: 'Movie', label: 'Movies' },
 ];
 
 export function SearchView({
@@ -41,8 +45,8 @@ export function SearchView({
     return catalog.filter((item) => {
       const matchesFilter =
         activeFilter === 'all' ||
-        (activeFilter === 'Web Series' || activeFilter === 'Movie'
-          ? item.format === activeFilter
+        (activeFilter === 'upcoming'
+          ? item.status === 'Upcoming' || item.categories.includes('upcoming')
           : item.categories.includes(activeFilter));
 
       if (!matchesFilter) return false;
@@ -53,6 +57,7 @@ export function SearchView({
         item.bengaliTitle,
         item.director,
         item.format,
+        item.releaseDate || '',
         ...item.genres,
         ...item.cast.map((c) => c.name),
       ]

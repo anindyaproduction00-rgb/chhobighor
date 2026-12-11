@@ -144,6 +144,28 @@ function MotifGlyph({ motif, color }: { motif: PosterMotif; color: string }) {
           <path d="M62 86 L46 106 M98 86 L114 106" stroke={color} strokeWidth="1.6" opacity="0.6" />
         </svg>
       );
+    case 'mic':
+      return (
+        <svg viewBox="0 0 160 120" className="w-full h-full" fill="none" aria-hidden="true">
+          <rect x="67" y="22" width="26" height="44" rx="13" stroke={color} strokeWidth="1.8" opacity="0.9" />
+          <path d="M73 34 H87 M73 44 H87 M73 54 H87" stroke={color} strokeWidth="1.3" opacity="0.5" />
+          <path d="M55 56 A25 25 0 0 0 105 56" stroke={color} strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
+          <path d="M80 81 V98 M64 98 H96" stroke={color} strokeWidth="1.8" strokeLinecap="round" opacity="0.82" />
+          <path d="M40 42 Q34 52 40 62 M120 42 Q126 52 120 62" stroke={color} strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
+          <path d="M31 35 Q23 52 31 69 M129 35 Q137 52 129 69" stroke={color} strokeWidth="1.3" strokeLinecap="round" opacity="0.35" />
+        </svg>
+      );
+    case 'studio':
+      return (
+        <svg viewBox="0 0 160 120" className="w-full h-full" fill="none" aria-hidden="true">
+          <rect x="28" y="34" width="70" height="48" rx="7" stroke={color} strokeWidth="1.8" opacity="0.86" />
+          <path d="M98 48 L128 34 V82 L98 68 Z" stroke={color} strokeWidth="1.8" strokeLinejoin="round" fill={color} fillOpacity="0.14" opacity="0.88" />
+          <circle cx="52" cy="58" r="10" stroke={color} strokeWidth="1.5" opacity="0.72" />
+          <circle cx="52" cy="58" r="3.5" fill={color} opacity="0.9" />
+          <path d="M72 48 H86 M72 58 H86 M72 68 H82" stroke={color} strokeWidth="1.4" strokeLinecap="round" opacity="0.55" />
+          <circle cx="116" cy="24" r="4" fill="#C80000" />
+        </svg>
+      );
     case 'marigold':
     default:
       return (

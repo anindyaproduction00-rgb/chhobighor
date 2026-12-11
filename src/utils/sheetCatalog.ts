@@ -176,16 +176,64 @@ function normalizeHeaderKey(header: string): string {
   return header.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function parseCategories(rawCategory: string, rawGenre: string): MediaCategory[] {
-  const tokens = `${rawCategory},${rawGenre}`
+function parseCategories(
+  rawCategory: string,
+  rawGenre: string,
+  rawStatus: string
+): {
+  categories: MediaCategory[];
+  isUpcoming: boolean;
+  upcomingType: 'movies' | 'short-films' | 'podcasts' | 'interviews';
+} {
+  const categoryTokens = rawCategory
     .toLowerCase()
     .split(/[,|/]/)
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const allTokens = `${rawCategory},${rawGenre}`
+    .toLowerCase()
+    .split(/[,|/]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const statusLower = rawStatus.toLowerCase();
+  const isUpcoming =
+    statusLower.includes('upcoming') ||
+    statusLower.includes('coming') ||
+    categoryTokens.some((t) => t.includes('upcoming') || t.includes('coming'));
+
   const mapped = new Set<MediaCategory>();
 
-  for (const token of tokens) {
+  for (const token of allTokens) {
+    if (
+      token.includes('podcast') ||
+      token.includes('audio show') ||
+      token.includes('adda')
+    ) {
+      mapped.add('podcasts');
+    }
+    if (
+      token.includes('interview') ||
+      token.includes('talk show') ||
+      token.includes('roundtable') ||
+      token.includes('conversation')
+    ) {
+      mapped.add('interviews');
+    }
+    if (token.includes('short')) {
+      mapped.add('short-films');
+    }
+    if (
+      token.includes('movie') ||
+      token.includes('feature') ||
+      token.includes('cinema') ||
+      token.includes('series') ||
+      token === 'film' ||
+      token === 'films'
+    ) {
+      mapped.add('movies');
+    }
     if (
       token.includes('trend') ||
       token.includes('popular') ||
@@ -213,16 +261,38 @@ function parseCategories(rawCategory: string, rawGenre: string): MediaCategory[]
     ) {
       mapped.add('comedy');
     }
-    if (token.includes('short')) {
-      mapped.add('short-films');
-    }
   }
 
-  if (mapped.size === 0) {
-    mapped.add('trending');
+  if (isUpcoming) {
+    mapped.add('upcoming');
   }
 
-  return Array.from(mapped);
+  let upcomingType: 'movies' | 'short-films' | 'podcasts' | 'interviews' =
+    'movies';
+  if (mapped.has('podcasts')) {
+    upcomingType = 'podcasts';
+  } else if (mapped.has('interviews')) {
+    upcomingType = 'interviews';
+  } else if (mapped.has('short-films')) {
+    upcomingType = 'short-films';
+  } else {
+    upcomingType = 'movies';
+  }
+
+  if (
+    !mapped.has('movies') &&
+    !mapped.has('short-films') &&
+    !mapped.has('podcasts') &&
+    !mapped.has('interviews')
+  ) {
+    mapped.add('movies');
+  }
+
+  return {
+    categories: Array.from(mapped),
+    isUpcoming,
+    upcomingType,
+  };
 }
 
 function inferFormat(
@@ -231,6 +301,12 @@ function inferFormat(
   rawFormat?: string
 ): MediaFormat {
   const lowerFormat = (rawFormat || '').toLowerCase();
+  if (lowerFormat.includes('podcast')) {
+    return 'Podcast';
+  }
+  if (lowerFormat.includes('interview') || lowerFormat.includes('talk')) {
+    return 'Interview';
+  }
   if (lowerFormat.includes('series') || lowerFormat.includes('episode')) {
     return 'Web Series';
   }
@@ -240,11 +316,17 @@ function inferFormat(
   if (lowerFormat.includes('movie') || lowerFormat.includes('film')) {
     return 'Movie';
   }
-  if (/episode|ep\b|season/i.test(duration)) {
-    return 'Web Series';
+  if (categories.includes('podcasts')) {
+    return 'Podcast';
+  }
+  if (categories.includes('interviews')) {
+    return 'Interview';
   }
   if (categories.includes('short-films')) {
     return 'Short Film';
+  }
+  if (/episode|ep\b|season/i.test(duration)) {
+    return 'Web Series';
   }
   return 'Movie';
 }
@@ -292,7 +374,7 @@ function parseCastList(rawCast: string): CastMember[] {
 
   if (entries.length === 0) {
     return [
-      { name: 'chhobighor Ensemble', role: 'Featured Cast', initials: 'CE' },
+      { name: 'Chhobighor Ensemble', role: 'Featured Cast', initials: 'CE' },
     ];
   }
 
@@ -362,21 +444,35 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
     if (!title) continue;
 
     const categoryRaw = getCell(row, 'category', 'categories');
+    const statusRaw = getCell(row, 'status', 'releasestatus');
+    const releaseDateRaw = getCell(
+      row,
+      'releasedate',
+      'release',
+      'premieredate',
+      'launchdate'
+    );
     const posterUrl = normalizePosterUrl(
       getCell(row, 'posterurl', 'poster', 'imageurl', 'thumbnail')
     );
     const videoUrl = sanitizeHttpUrl(
-      getCell(row, 'videourl', 'video', 'youtubeurl', 'trailerurl', 'streamurl')
+      getCell(row, 'videourl', 'video', 'youtubeurl', 'streamurl')
     );
+    const explicitPromoUrl = sanitizeHttpUrl(
+      getCell(row, 'promourl', 'promolink', 'promo', 'trailerurl', 'teaserurl')
+    );
+    const promoUrl = explicitPromoUrl || videoUrl;
+
     const duration = formatDurationLabel(getCell(row, 'duration', 'runtime'));
     const genreRaw = getCell(row, 'genre', 'genres') || 'Bengali Cinema';
     const synopsis =
       getCell(row, 'synopsis', 'description', 'plot') ||
-      `Stream ${title} on chhobighor.`;
-    const castRaw = getCell(row, 'cast', 'actors', 'starring');
+      `Stream ${title} on Chhobighor.`;
+    const castRaw = getCell(row, 'cast', 'actors', 'starring', 'guests', 'host');
 
     const bengaliTitle = getCell(row, 'bengalititle', 'subtitle') || title;
-    const director = getCell(row, 'director') || 'chhobighor Originals';
+    const director =
+      getCell(row, 'director', 'host', 'creator') || 'Chhobighor Originals';
     const yearRaw = parseInt(getCell(row, 'year'), 10);
     const year = Number.isFinite(yearRaw) && yearRaw > 1950 ? yearRaw : 2026;
     const ratingRaw = parseFloat(getCell(row, 'rating'));
@@ -386,7 +482,11 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
         : 8.6;
     const formatRaw = getCell(row, 'format', 'type');
 
-    const categories = parseCategories(categoryRaw, genreRaw);
+    const { categories, isUpcoming, upcomingType } = parseCategories(
+      categoryRaw,
+      genreRaw,
+      statusRaw
+    );
     const genres = genreRaw
       .split(/[,|/]/)
       .map((g) => g.trim())
@@ -394,6 +494,12 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
 
     const palette = FALLBACK_PALETTES[items.length % FALLBACK_PALETTES.length];
     const format = inferFormat(duration, categories, formatRaw);
+    const motif: PosterMotif =
+      format === 'Podcast'
+        ? 'mic'
+        : format === 'Interview'
+          ? 'studio'
+          : palette.motif;
 
     items.push({
       id: slugify(title, items.length + 1),
@@ -401,11 +507,20 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
       bengaliTitle,
       format,
       categories,
-      featuredHero: items.length < 3 || categories.includes('trending'),
+      featuredHero: !isUpcoming && (items.length < 3 || categories.includes('trending')),
+      status: isUpcoming ? 'Upcoming' : 'Released',
+      releaseDate: releaseDateRaw || undefined,
+      promoUrl,
+      upcomingType,
       year,
       duration,
       durationMinutes: parseDurationMinutes(duration),
-      ageRating: categories.includes('short-films') ? 'U' : 'U/A 13+',
+      ageRating:
+        categories.includes('short-films') ||
+        format === 'Podcast' ||
+        format === 'Interview'
+          ? 'U'
+          : 'U/A 13+',
       rating,
       genres: genres.length > 0 ? genres : ['Bengali Cinema'],
       director,
@@ -414,13 +529,13 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
       cast: parseCastList(castRaw),
       posterImage: posterUrl,
       backdropImage: posterUrl,
-      videoUrl,
+      videoUrl: videoUrl || promoUrl,
       artDirection: {
         gradientFrom: palette.gradientFrom,
         gradientVia: palette.gradientVia,
         gradientTo: palette.gradientTo,
         accentHex: '#F5C518',
-        motif: palette.motif,
+        motif,
         tagline: synopsis.slice(0, 80),
       },
       trailerDuration: 36,
@@ -428,16 +543,24 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
         {
           start: 0,
           end: 18,
-          sceneLabel: `${title} · Preview`,
+          sceneLabel: isUpcoming
+            ? `${title} · Official Promo`
+            : `${title} · Preview`,
           bengaliLine: bengaliTitle,
           englishLine: synopsis.slice(0, 120),
         },
         {
           start: 18,
           end: 36,
-          sceneLabel: 'chhobighor',
-          bengaliLine: `${title} — এখন স্ট্রিমিং`,
-          englishLine: `Watch ${title} now on chhobighor.`,
+          sceneLabel: 'Chhobighor',
+          bengaliLine: isUpcoming
+            ? `${title} — শীঘ্রই আসছে`
+            : `${title} — এখন স্ট্রিমিং`,
+          englishLine: isUpcoming
+            ? releaseDateRaw
+              ? `Coming ${releaseDateRaw} on Chhobighor.`
+              : `Coming soon on Chhobighor.`
+            : `Watch ${title} now on Chhobighor.`,
         },
       ],
     });

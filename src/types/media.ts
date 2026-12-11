@@ -1,6 +1,25 @@
-export type MediaCategory = 'trending' | 'thrillers' | 'comedy' | 'short-films';
+export type MediaCategory =
+  | 'movies'
+  | 'short-films'
+  | 'podcasts'
+  | 'interviews'
+  | 'upcoming'
+  | 'trending'
+  | 'thrillers'
+  | 'comedy';
 
-export type MediaFormat = 'Web Series' | 'Movie' | 'Short Film';
+export type UpcomingFilterCategory =
+  | 'movies'
+  | 'short-films'
+  | 'podcasts'
+  | 'interviews';
+
+export type MediaFormat =
+  | 'Web Series'
+  | 'Movie'
+  | 'Short Film'
+  | 'Podcast'
+  | 'Interview';
 
 export type PosterMotif =
   | 'howrah'
@@ -12,7 +31,9 @@ export type PosterMotif =
   | 'compass'
   | 'spotlight'
   | 'train'
-  | 'marigold';
+  | 'marigold'
+  | 'mic'
+  | 'studio';
 
 export interface CastMember {
   name: string;
@@ -52,6 +73,10 @@ export interface MediaItem {
   format: MediaFormat;
   categories: MediaCategory[];
   featuredHero?: boolean;
+  status?: 'Upcoming' | 'Released';
+  releaseDate?: string;
+  promoUrl?: string;
+  upcomingType?: UpcomingFilterCategory;
   year: number;
   duration: string;
   durationMinutes: number;

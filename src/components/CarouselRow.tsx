@@ -4,6 +4,7 @@ import type { MediaItem } from '../types/media';
 import { PosterArtwork } from './PosterArtwork';
 
 interface CarouselRowProps {
+  sectionId?: string;
   title: string;
   bengaliSubtitle: string;
   items: MediaItem[];
@@ -13,6 +14,7 @@ interface CarouselRowProps {
 }
 
 export function CarouselRow({
+  sectionId,
   title,
   bengaliSubtitle,
   items,
@@ -33,7 +35,11 @@ export function CarouselRow({
   };
 
   return (
-    <section aria-label={title} className="py-5 sm:py-6">
+    <section
+      id={sectionId}
+      aria-label={title}
+      className="py-5 sm:py-6 scroll-mt-4"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-end justify-between gap-4 mb-3.5">
           <div className="min-w-0">

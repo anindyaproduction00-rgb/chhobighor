@@ -119,7 +119,11 @@ export function MovieDetailsView({
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-1"
       >
         <TrailerPlayer
-          item={item}
+          item={
+            item.status === 'Upcoming' && item.promoUrl
+              ? { ...item, videoUrl: item.promoUrl }
+              : item
+          }
           autoPlay={playSignal}
           playNonce={playNonce}
           activeEpisode={activeEpisode}
@@ -179,13 +183,17 @@ export function MovieDetailsView({
                   className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#F5C518] hover:bg-[#FFD43B] active:scale-[0.98] text-[#0D0D0D] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5C518] whitespace-nowrap cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-[#0D0D0D]" aria-hidden="true" />
-                  {item.videoUrl
+                  {item.status === 'Upcoming'
                     ? playSignal
-                      ? 'Restart Video'
-                      : 'Play Now'
-                    : playSignal
-                      ? 'Restart Preview'
-                      : 'Play Preview'}
+                      ? 'Restart Promo'
+                      : 'Watch Promo'
+                    : item.videoUrl
+                      ? playSignal
+                        ? 'Restart Video'
+                        : 'Play Now'
+                      : playSignal
+                        ? 'Restart Preview'
+                        : 'Play Preview'}
                 </button>
 
                 <button
@@ -218,6 +226,18 @@ export function MovieDetailsView({
           <div className="lg:col-span-8 xl:col-span-9 min-w-0">
             {/* Desktop Title & Metadata */}
             <div className="hidden lg:block pb-6 border-b border-white/8">
+              {item.status === 'Upcoming' && (
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-display font-bold tracking-wider uppercase bg-gradient-to-r from-[#C80000] to-[#9E0000] text-[#FFF8EB] border border-[#F5C518]/45">
+                    UPCOMING
+                  </span>
+                  {item.releaseDate && (
+                    <span className="text-xs font-medium text-[#F5C518]">
+                      {item.releaseDate}
+                    </span>
+                  )}
+                </div>
+              )}
               <p className="text-base font-medium text-[#F5C518]">
                 {item.bengaliTitle}
               </p>
