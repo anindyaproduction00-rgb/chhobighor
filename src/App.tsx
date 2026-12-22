@@ -67,16 +67,46 @@ export default function App() {
     }
   }, []);
 
-  // Automatically fetch production Google Sheet catalog on every device & APK install
+  // Automatically fetch production Google Sheet catalog on mount and when tab/app regains focus
   useEffect(() => {
     let cancelled = false;
-    void fetchProductionSheetCatalog().then((items) => {
-      if (!cancelled && items && items.length > 0) {
-        setSheetItems(items);
+    let inFlight = false;
+    let lastFetchAt = 0;
+
+    const loadCatalog = (force = false) => {
+      const now = Date.now();
+      if (inFlight) return;
+      if (!force && now - lastFetchAt < 5000) return;
+      inFlight = true;
+      lastFetchAt = now;
+
+      void fetchProductionSheetCatalog()
+        .then((items) => {
+          if (!cancelled && items && items.length > 0) {
+            setSheetItems(items);
+          }
+        })
+        .finally(() => {
+          inFlight = false;
+        });
+    };
+
+    loadCatalog(true);
+
+    const handleFocus = () => loadCatalog(false);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        loadCatalog(false);
       }
-    });
+    };
+
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
 

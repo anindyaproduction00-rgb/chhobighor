@@ -5,7 +5,7 @@ import type {
   MediaItem,
   PosterMotif,
 } from '../types/media';
-import { sanitizeHttpUrl } from './youtube';
+import { normalizeYouTubeEmbedUrl, sanitizeHttpUrl } from './youtube';
 
 /**
  * Production Google Sheet CSV URLs (Primary + Fallback).
@@ -93,7 +93,8 @@ export function normalizeGoogleSheetCsvUrl(rawInput: string): string | null {
 }
 
 /**
- * Normalizes Google Drive file links to direct lh3 image URLs when needed.
+ * Normalizes Google Drive share links (file/d/<ID>, open?id=<ID>, uc?id=<ID>, thumbnail?id=<ID>)
+ * into direct thumbnail URLs so posters render reliably across browsers and WebViews.
  */
 function normalizePosterUrl(rawUrl?: string | null): string | undefined {
   const safe = sanitizeHttpUrl(rawUrl);
@@ -101,11 +102,14 @@ function normalizePosterUrl(rawUrl?: string | null): string | undefined {
 
   try {
     const parsed = new URL(safe);
-    if (parsed.hostname.toLowerCase() === 'drive.google.com') {
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'drive.google.com' || host === 'docs.google.com') {
       const fileMatch = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-      const id = fileMatch?.[1] || parsed.searchParams.get('id');
+      const id =
+        fileMatch?.[1] ||
+        parsed.searchParams.get('id');
       if (id) {
-        return `https://lh3.googleusercontent.com/d/${id}`;
+        return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1000`;
       }
     }
   } catch {
@@ -453,13 +457,44 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
       'launchdate'
     );
     const posterUrl = normalizePosterUrl(
-      getCell(row, 'posterurl', 'poster', 'imageurl', 'thumbnail')
+      getCell(
+        row,
+        'thumbnailurl',
+        'thumbnail',
+        'posterurl',
+        'posterlink',
+        'poster',
+        'imageurl',
+        'imagelink',
+        'image',
+        'coverurl',
+        'cover'
+      )
     );
-    const videoUrl = sanitizeHttpUrl(
-      getCell(row, 'videourl', 'video', 'youtubeurl', 'streamurl')
+    const videoUrl = normalizeYouTubeEmbedUrl(
+      getCell(
+        row,
+        'videourl',
+        'videolink',
+        'video',
+        'link',
+        'youtubeurl',
+        'youtubelink',
+        'streamurl',
+        'streamlink'
+      )
     );
-    const explicitPromoUrl = sanitizeHttpUrl(
-      getCell(row, 'promourl', 'promolink', 'promo', 'trailerurl', 'teaserurl')
+    const explicitPromoUrl = normalizeYouTubeEmbedUrl(
+      getCell(
+        row,
+        'promourl',
+        'promolink',
+        'promo',
+        'trailerurl',
+        'trailerlink',
+        'teaserurl',
+        'teaserlink'
+      )
     );
     const promoUrl = explicitPromoUrl || videoUrl;
 
@@ -585,8 +620,14 @@ export function mapCsvRowsToCatalog(csvText: string): MediaItem[] {
   return items;
 }
 
+function appendCacheBuster(rawUrl: string): string {
+  const sep = rawUrl.includes('?') ? '&' : '?';
+  return `${rawUrl}${sep}_ts=${Date.now()}`;
+}
+
 async function fetchCsvFromEndpoint(url: string, isRemote: boolean): Promise<MediaItem[]> {
-  const response = await fetch(url, {
+  const requestUrl = isRemote ? appendCacheBuster(url) : url;
+  const response = await fetch(requestUrl, {
     method: 'GET',
     ...(isRemote ? { mode: 'cors' as const } : {}),
     cache: 'no-store',

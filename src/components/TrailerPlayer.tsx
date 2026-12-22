@@ -182,70 +182,93 @@ export function TrailerPlayer({
 
   // 1) Inline YouTube Player (supports public & unlisted YouTube links)
   if (youtubeId) {
+    let startSeconds: string | null = null;
+    if (item.videoUrl) {
+      try {
+        const parsed = new URL(item.videoUrl);
+        const rawStart = parsed.searchParams.get('start') || parsed.searchParams.get('t');
+        const numericMatch = rawStart?.match(/^\d+/);
+        startSeconds = numericMatch ? numericMatch[0] : null;
+      } catch {
+        startSeconds = null;
+      }
+    }
+
     return (
-      <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-[#0A0A0A] border border-white/10 select-none">
-        {isYouTubeActive ? (
-          <iframe
-            key={`${youtubeId}-${embedKey}`}
-            src={buildYouTubeEmbedUrl(youtubeId, { autoPlay: true })}
-            title={`${item.title} — Video Player`}
-            className="w-full h-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        ) : (
-          <div className="relative w-full h-full group">
-            <PosterArtwork
-              item={item}
-              variant="backdrop"
-              priority
-              className="w-full h-full"
+      <div className="w-full bg-[#080808] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] flex items-center justify-center">
+        <div
+          className="relative aspect-video bg-[#080808] border border-white/10 select-none"
+          style={{
+            width: 'min(100%, calc((100dvh - 4rem) * 16 / 9))',
+            aspectRatio: '16 / 9',
+          }}
+        >
+          {isYouTubeActive ? (
+            <iframe
+              key={`${youtubeId}-${embedKey}`}
+              src={buildYouTubeEmbedUrl(youtubeId, {
+                autoPlay: true,
+                start: startSeconds,
+              })}
+              title={`${item.title} — Video Player`}
+              className="block w-full h-full border-0 bg-[#080808]"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
             />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/55"
-              aria-hidden="true"
-            />
+          ) : (
+            <div className="relative w-full h-full group overflow-hidden">
+              <PosterArtwork
+                item={item}
+                variant="backdrop"
+                priority
+                className="w-full h-full"
+              />
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/55"
+                aria-hidden="true"
+              />
 
-            <div className="absolute top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3 text-xs">
-              <div className="min-w-0">
-                <p className="font-display font-semibold text-[#F5F3EE] truncate">
-                  {activeEpisode
-                    ? `Ep ${activeEpisode.number}: ${activeEpisode.title}`
-                    : item.title}
-                </p>
-                <p className="text-[11px] text-[#D6D1C7]/80 truncate mt-0.5">
-                  Tap to play inline
-                </p>
+              <div className="absolute top-0 inset-x-0 z-10 flex items-center justify-between px-4 py-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-display font-semibold text-[#F5F3EE] truncate">
+                    {activeEpisode
+                      ? `Ep ${activeEpisode.number}: ${activeEpisode.title}`
+                      : item.title}
+                  </p>
+                  <p className="text-[11px] text-[#D6D1C7]/80 truncate mt-0.5">
+                    Tap to play inline
+                  </p>
+                </div>
+                <span className="text-[11px] font-medium text-[#F5C518] whitespace-nowrap shrink-0 ml-3">
+                  YouTube HD
+                </span>
               </div>
-              <span className="text-[11px] font-medium text-[#F5C518] whitespace-nowrap shrink-0 ml-3">
-                YouTube HD
-              </span>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsYouTubeActive(true);
-                setEmbedKey((prev) => prev + 1);
-              }}
-              aria-label={`Play ${item.title}`}
-              className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F5C518]"
-            >
-              <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#F5C518] hover:bg-[#FFD43B] active:scale-95 text-[#0D0D0D] flex items-center justify-center shadow-2xl transition-[transform,background-color] duration-150">
-                <Play
-                  className="w-7 h-7 sm:w-8 sm:h-8 fill-current translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsYouTubeActive(true);
+                  setEmbedKey((prev) => prev + 1);
+                }}
+                aria-label={`Play ${item.title}`}
+                className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#F5C518]"
+              >
+                <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#F5C518] hover:bg-[#FFD43B] active:scale-95 text-[#0D0D0D] flex items-center justify-center shadow-2xl transition-[transform,background-color] duration-150">
+                  <Play
+                    className="w-7 h-7 sm:w-8 sm:h-8 fill-current translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
 
-            <div className="pointer-events-none absolute bottom-3 inset-x-4 z-10 flex items-center justify-between text-xs text-[#D6D1C7]">
-              <span className="truncate">{item.bengaliTitle}</span>
-              <span className="tabular-nums shrink-0 ml-3">{item.duration}</span>
+              <div className="pointer-events-none absolute bottom-3 inset-x-4 z-10 flex items-center justify-between text-xs text-[#D6D1C7]">
+                <span className="truncate">{item.bengaliTitle}</span>
+                <span className="tabular-nums shrink-0 ml-3">{item.duration}</span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }

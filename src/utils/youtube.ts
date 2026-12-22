@@ -57,24 +57,65 @@ export function extractYouTubeVideoId(rawUrl?: string | null): string | null {
 
 /**
  * Builds an inline YouTube embed URL suitable for public and unlisted videos.
+ * Keeps standard YouTube controls and watermark visible while enforcing
+ * rel=0 (same-channel related videos) and iv_load_policy=3 (hide annotations).
  */
 export function buildYouTubeEmbedUrl(
   videoId: string,
-  options: { autoPlay?: boolean; mute?: boolean } = {}
+  options: { autoPlay?: boolean; mute?: boolean; start?: string | null } = {}
 ): string {
   const params = new URLSearchParams({
-    autoplay: options.autoPlay ? '1' : '0',
+    controls: '1',
     rel: '0',
-    modestbranding: '1',
-    playsinline: '1',
     iv_load_policy: '3',
+    playsinline: '1',
+    fs: '1',
   });
+
+  if (options.autoPlay) {
+    params.set('autoplay', '1');
+  }
 
   if (options.mute) {
     params.set('mute', '1');
   }
 
+  if (options.start && /^\d+$/.test(options.start.trim())) {
+    params.set('start', options.start.trim());
+  }
+
   return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
+}
+
+/**
+ * Ensures any YouTube URL loaded from the Google Sheet becomes a clean embed URL
+ * with controls=1, fs=1, rel=0, iv_load_policy=3, and playsinline=1.
+ * Non-YouTube HTTP(S) URLs (such as direct MP4/WebM streams) pass through unchanged.
+ */
+export function normalizeYouTubeEmbedUrl(
+  rawUrl?: string | null
+): string | undefined {
+  const safe = sanitizeHttpUrl(rawUrl);
+  if (!safe) return undefined;
+
+  const videoId = extractYouTubeVideoId(safe);
+  if (!videoId) {
+    return safe;
+  }
+
+  let start: string | null = null;
+  try {
+    const parsed = new URL(safe);
+    start = parsed.searchParams.get('start') || parsed.searchParams.get('t');
+    if (start) {
+      const numericMatch = start.match(/^\d+/);
+      start = numericMatch ? numericMatch[0] : null;
+    }
+  } catch {
+    start = null;
+  }
+
+  return buildYouTubeEmbedUrl(videoId, { autoPlay: false, start });
 }
 
 /**

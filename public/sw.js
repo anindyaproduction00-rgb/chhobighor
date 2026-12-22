@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chhobighor-shell-v2';
+const CACHE_NAME = 'chhobighor-shell-v3';
 const CORE_SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -6,6 +6,19 @@ const CORE_SHELL_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
 ];
+
+const NEVER_CACHE_HOSTS = [
+  'docs.google.com',
+  'googleusercontent.com',
+  'drive.google.com',
+];
+
+function shouldBypassCache(url) {
+  const host = url.hostname.toLowerCase();
+  return NEVER_CACHE_HOSTS.some(
+    (blocked) => host === blocked || host.endsWith(`.${blocked}`)
+  );
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -36,6 +49,14 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Never cache live Google Sheet CSVs or Google Drive poster thumbnails
+  if (shouldBypassCache(url)) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }));
+    return;
+  }
+
+  // Do not cache cross-origin assets or embeds
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
